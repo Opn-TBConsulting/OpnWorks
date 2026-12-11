@@ -1,0 +1,14 @@
+.env
+*.swapp
+.DS_Store
+backend/bin/
+backend/internal/webui/dist/*
+!backend/internal/webui/dist/.gitkeep
+
+# This instance's own overrides for bundled apps (never committed)
+/apps-local/
+# Attachments kept by `make dev-backend`
+/data/
+
+# Local scratch and review notes: never committed.
+/tmp/

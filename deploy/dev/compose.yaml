@@ -1,0 +1,15 @@
+# Local dev: just Postgres. Run backend and web natively (make dev-backend / make dev-web).
+services:
+  db:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: opnworks
+      POSTGRES_PASSWORD: opnworks
+      POSTGRES_DB: opnworks
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates opnworks_test (what `make test` uses) the first time the volume is made.
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+volumes:
+  pgdata:

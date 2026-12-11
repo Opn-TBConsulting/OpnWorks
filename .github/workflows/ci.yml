@@ -1,0 +1,60 @@
+# Runs on every proposed change, from a clean checkout: nothing is built beforehand, so this also proves the
+# backend compiles before the first web build. The release image check (make release-check, and release-check-split)
+# stays a release step: it needs a container engine and takes minutes.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: opnworks
+          POSTGRES_PASSWORD: opnworks
+          POSTGRES_DB: opnworks_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U opnworks -h 127.0.0.1" --health-interval 5s --health-retries 10
+    env:
+      # What `make test` defaults to. The role is the database's superuser, so it has CREATEROLE and CREATEDB, which
+      # the migrations and the migration tests need (a test skips itself without CREATEDB).
+      OW_TEST_DATABASE_URL: postgres://opnworks:opnworks@localhost:5432/opnworks_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          working-directory: backend
+      # Lint, Go tests, web unit tests, Svelte checks. The database tests must run: fail if they were skipped. The
+      # migration tests make throwaway databases (FreshDatabase) and skip themselves when the role lacks CREATEDB, so a
+      # skip here means the integration job's database or role privileges are wrong.
+      - run: make test
+      - name: Database tests were not skipped
+        shell: bash
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          go test -count=1 -p 1 -run 'TestEveryTableIsResetOrRetained|TestAPanickingCallbackReleasesItsConnection|TestConcurrentStudioSaves|TestMigrationsGoDownAndUpAgain|TestEveryTableHasRowLevelSecurity|TestMigrateIsIdempotent' -v ./internal/dbtest ./internal/db ./internal/apps | tee "$RUNNER_TEMP/db-tests.log"
+          if grep -q -- '--- SKIP' "$RUNNER_TEMP/db-tests.log"; then
+            echo "Required database tests were skipped" >&2
+            exit 1
+          fi
+      - run: make apps-validate
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - run: make e2e

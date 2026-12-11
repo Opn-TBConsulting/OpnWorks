@@ -1,0 +1,71 @@
+# Split deployment: same image, different roles. Scale each independently:
+#   docker compose -f deploy/compose/compose.split.yaml --env-file .env up -d --scale api=3
+# Put your own load balancer / ingress in front; route /api and /ws to `api`, everything else to `web`
+# (or leave `web` to proxy /api and /ws to OW_API_URL and point the LB at `web` only).
+x-image: &image
+  image: ${OW_IMAGE:-opnworks:latest}
+  build: { context: ../.., dockerfile: Dockerfile }
+  restart: unless-stopped
+
+services:
+  db:
+    image: docker.io/library/postgres:17
+    environment:
+      POSTGRES_USER: opnworks
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: opnworks
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      # Over TCP: on its first start Postgres initialises behind a socket-only server that pg_isready alone calls ready.
+      test: ["CMD-SHELL", "pg_isready -U opnworks -d opnworks -h 127.0.0.1"]
+      interval: 5s
+      retries: 10
+
+  api:
+    <<: *image
+    environment: &db
+      OW_ROLES: api
+      # Requests reach the api through the web container (or a load balancer) on the Compose network: believe their
+      # X-Forwarded-For, so sign-in limits count each person from their own address. Name your load balancer's
+      # addresses too if it sits in front of the api.
+      OW_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      OW_APPS_LOCAL_DIR: /data/apps-local   # the same local layer on every api and worker
+      # Attachments kept in a folder (the default; Admin > Storage can switch to S3) must be the same folder on every
+      # api and worker. A named volume is, on one host; across hosts, mount shared storage (NFS, EFS) or use S3.
+      OW_ATTACHMENTS_DIR: /data/attachments
+      # Snapshots kept in a folder (Admin > Backups) are taken by the worker and downloaded through the api: the same
+      # folder on both, like attachments, or keep them in S3.
+      OW_SNAPSHOTS_DIR: /data/snapshots
+      OW_JWT_SECRET: ${OW_JWT_SECRET:?set in .env (openssl rand -base64 48)}  # identical on every api replica
+      # Encrypts stored secrets such as the mail server password (opnworks secrets gen-key). Every api and worker needs the same one.
+      OW_SECRETS_KEY: ${OW_SECRETS_KEY:-}
+      OW_BOOTSTRAP_ADMIN_EMAIL: ${OW_BOOTSTRAP_ADMIN_EMAIL:-}
+      OW_BOOTSTRAP_ADMIN_PASSWORD: ${OW_BOOTSTRAP_ADMIN_PASSWORD:-}
+      OW_DATABASE_URL: postgres://opnworks:${POSTGRES_PASSWORD}@db:5432/opnworks?sslmode=disable
+    volumes: [apps-local:/data/apps-local, attachments:/data/attachments, snapshots:/data/snapshots]
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    <<: *image
+    environment:
+      <<: *db
+      OW_ROLES: worker
+    volumes: [apps-local:/data/apps-local, attachments:/data/attachments, snapshots:/data/snapshots]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *image
+    environment:
+      OW_ROLES: web
+      OW_API_URL: http://api:8080
+    ports: ["8080:8080"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  apps-local:
+  attachments:
+  snapshots:

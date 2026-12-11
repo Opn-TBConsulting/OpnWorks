@@ -1,0 +1,415 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* A workspace: neutral surfaces and hairlines, one indigo for action, and marker yellow for "look here".
+   The dark theme is graphite, and there the yellow is also the colour of the main action. */
+:root {
+	--ground: #ffffff; /* the page */
+	--surface: #fbfbfc; /* panels beside it: the queue, side rails */
+	--raised: #ffffff; /* inputs, menus, things that sit on top */
+	--ink: #1b1d29;
+	--ink-2: #666a80;
+	--rule: #e6e6ec;
+	--blue: #3d46e6;
+	--on-blue: #ffffff;
+	--blue-soft: #eef0fe;
+	--hover: #f1f1f5;
+	--primary: #3d46e6; /* the main action on a screen */
+	--on-primary: #ffffff;
+	--marker: #ffd93d;
+	--on-marker: #12163f;
+	--marker-soft: #fff6d1;
+	--marker-ink: #7a5a00; /* marker-coloured text on a quiet ground */
+	--red: #cf2338;
+	--green: #17794a;
+	--focus: #3d46e6;
+	--chrome: #f7f7f9; /* the navigation at the left */
+	--on-chrome: #1b1d29;
+	--shadow: 0 1px 2px rgb(20 22 42 / 0.06);
+	--shadow-pop: 0 8px 28px rgb(20 22 42 / 0.14), 0 1px 3px rgb(20 22 42 / 0.08);
+	/* Charts (checked for colour blindness against --ground): series in fixed order, never by rank; met, breached
+	   and still-running for SLA bars (met is series-1, never green beside red). */
+	--series-1: #3d46e6;
+	--series-2: #eb6834;
+	--series-3: #0a8fb0;
+	--series-4: #8f9a00;
+	--breached: #cf2338;
+	--running: #a6aabb;
+	--grid: #ececf1;
+	/* Kinds of workflow step (the builder's tiles): an ink and a soft ground each. */
+	--kind-code: #3d46e6;
+	--kind-code-soft: #eef0fe;
+	--kind-http: #b4400b;
+	--kind-http-soft: #fdeee6;
+	--kind-records: #0a6f88;
+	--kind-records-soft: #e3f4f8;
+	--kind-flow: #4b5064;
+	--kind-flow-soft: #eceef3;
+	--kind-people: #8a3fb5;
+	--kind-people-soft: #f6eefb;
+
+	--font-body: 'Inter Variable', system-ui, sans-serif;
+	--font-display: 'Inter Variable', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	--radius: 8px;
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--ground: #0e1017;
+		--surface: #11141c;
+		--raised: #171b26;
+		--ink: #e7e9f0;
+		--ink-2: #9499ad;
+		--rule: #232837;
+		--blue: #8f99ff;
+		--on-blue: #0b0d13;
+		--blue-soft: #1c2142;
+		--hover: #1a1e2a;
+		--primary: #ffd93d;
+		--on-primary: #0b0d13;
+		--marker-soft: #2a2409;
+		--marker-ink: #ffd93d;
+		--red: #ff6b7d;
+		--green: #6fe0a8;
+		--focus: #8f99ff;
+		--chrome: #0a0c12;
+		--on-chrome: #e7e9f0;
+		--shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+		--shadow-pop: 0 10px 32px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.4);
+		--series-1: #6c74f5;
+		--series-2: #d95926;
+		--series-3: #1f97b8;
+		--series-4: #86900a;
+		--breached: #e5485b;
+		--running: #4b4f62;
+		--grid: #22263a;
+		--kind-code: #8f99ff;
+		--kind-code-soft: #1c2142;
+		--kind-http: #ff9a62;
+		--kind-http-soft: #3a1f10;
+		--kind-records: #4fc3df;
+		--kind-records-soft: #0f2c34;
+		--kind-flow: #b4b8c9;
+		--kind-flow-soft: #22263a;
+		--kind-people: #d39af0;
+		--kind-people-soft: #2e1a3a;
+		color-scheme: dark;
+	}
+}
+/* Someone who chose Dark on their account gets it whatever their device says (lib/theme.svelte.ts). Keep this in
+   step with the media query above. */
+:root[data-theme='dark'] {
+	--ground: #0e1017;
+	--surface: #11141c;
+	--raised: #171b26;
+	--ink: #e7e9f0;
+	--ink-2: #9499ad;
+	--rule: #232837;
+	--blue: #8f99ff;
+	--on-blue: #0b0d13;
+	--blue-soft: #1c2142;
+	--hover: #1a1e2a;
+	--primary: #ffd93d;
+	--on-primary: #0b0d13;
+	--marker-soft: #2a2409;
+	--marker-ink: #ffd93d;
+	--red: #ff6b7d;
+	--green: #6fe0a8;
+	--focus: #8f99ff;
+	--chrome: #0a0c12;
+	--on-chrome: #e7e9f0;
+	--shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+	--shadow-pop: 0 10px 32px rgb(0 0 0 / 0.55), 0 1px 3px rgb(0 0 0 / 0.4);
+	--series-1: #6c74f5;
+	--series-2: #d95926;
+	--series-3: #1f97b8;
+	--series-4: #86900a;
+	--breached: #e5485b;
+	--running: #4b4f62;
+	--grid: #22263a;
+	--kind-code: #8f99ff;
+	--kind-code-soft: #1c2142;
+	--kind-http: #ff9a62;
+	--kind-http-soft: #3a1f10;
+	--kind-records: #4fc3df;
+	--kind-records-soft: #0f2c34;
+	--kind-flow: #b4b8c9;
+	--kind-flow-soft: #22263a;
+	--kind-people: #d39af0;
+	--kind-people-soft: #2e1a3a;
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--ground);
+	color: var(--ink);
+	font: 400 14px/1.5 var(--font-body);
+	font-feature-settings: 'cv11', 'ss01';
+	-webkit-font-smoothing: antialiased;
+	font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+h1,
+h2,
+h3 {
+	letter-spacing: -0.015em;
+}
+
+a {
+	color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+/* A text box or select in an editor's form (the definition editors, rules): one look everywhere. */
+.input {
+	min-height: 2.1rem;
+	box-sizing: border-box;
+	padding: 0.35rem 0.55rem;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	background: var(--raised);
+	color: var(--ink);
+	font: inherit;
+	max-width: 100%;
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--marker);
+	color: var(--on-marker);
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Controls shared by every screen */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 2.125rem;
+	padding: 0 0.8rem;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	background: var(--raised);
+	box-shadow: var(--shadow);
+	font-weight: 550;
+	font-size: 0.875rem;
+	cursor: pointer;
+	text-decoration: none;
+	transition: background-color 0.1s;
+}
+.btn:hover {
+	background: var(--hover);
+}
+.btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+.btn.primary {
+	background: var(--primary);
+	border-color: var(--primary);
+	color: var(--on-primary);
+}
+.btn.primary:hover {
+	filter: brightness(1.1);
+}
+
+.field {
+	display: grid;
+	gap: 0.35rem;
+}
+.field > span,
+.field > label {
+	font-size: 0.8125rem;
+	font-weight: 550;
+	color: var(--ink-2);
+}
+.field input,
+.field textarea,
+.field select,
+.select {
+	width: 100%;
+	min-height: 2.25rem;
+	padding: 0.4rem 0.65rem;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	background: var(--raised);
+	box-shadow: var(--shadow);
+}
+.field textarea {
+	resize: vertical;
+	min-height: 6rem;
+}
+.field input:focus-visible,
+.field textarea:focus-visible,
+.field select:focus-visible {
+	outline-offset: 0;
+	border-color: var(--focus);
+}
+
+kbd {
+	display: inline-block;
+	min-width: 1.35em;
+	padding: 0 0.3em;
+	border: 1px solid var(--rule);
+	border-radius: 4px;
+	background: var(--raised);
+	font: 550 0.6875rem/1.45 var(--font-body);
+	text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* Rendered Markdown (knowledge articles): readable measure, quiet headings, code and tables that scroll on their own. */
+.prose {
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+.prose > * + * {
+	margin-top: 0.85em;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+	font-weight: 650;
+	line-height: 1.25;
+	margin-top: 1.4em;
+}
+.prose h1 {
+	font-size: 1.6rem;
+}
+.prose h2 {
+	font-size: 1.35rem;
+}
+.prose h3 {
+	font-size: 1.15rem;
+}
+.prose ul,
+.prose ol {
+	padding-left: 1.4em;
+}
+.prose li + li {
+	margin-top: 0.25em;
+}
+.prose code {
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+	background: var(--raised);
+	font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.prose pre {
+	overflow-x: auto;
+	padding: 0.75rem;
+	border: 1px solid var(--rule);
+	border-radius: var(--radius);
+	background: var(--raised);
+}
+.prose pre code {
+	padding: 0;
+	background: none;
+}
+.prose blockquote {
+	padding-left: 0.9em;
+	border-left: 3px solid var(--rule);
+	color: var(--ink-2);
+}
+.prose table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+}
+.prose th,
+.prose td {
+	padding: 0.35em 0.6em;
+	border: 1px solid var(--rule);
+	text-align: left;
+}
+.prose img {
+	max-width: 100%;
+}
+.prose hr {
+	border: 0;
+	border-top: 1px solid var(--rule);
+}
+
+/* A segmented control: one choice of a few (Week | Month, Open | Known errors | All), or a joined row of buttons
+   (previous | Today | next). Buttons inside show which is on with aria-pressed. */
+.segmented {
+	display: inline-flex;
+	align-items: stretch;
+	padding: 2px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--raised);
+	min-height: 2.25rem;
+}
+.segmented > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem;
+	padding: 0.3rem 0.75rem;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--ink-2);
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 500;
+	cursor: pointer;
+}
+.segmented > button:hover {
+	color: var(--ink);
+}
+.segmented > button[aria-pressed='true'] {
+	background: var(--surface);
+	color: var(--ink);
+	font-weight: 600;
+	box-shadow: var(--shadow);
+}

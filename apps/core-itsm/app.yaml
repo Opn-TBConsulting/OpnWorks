@@ -1,0 +1,10 @@
+apiVersion: 1
+name: core-itsm
+version: 0.1.0
+author: OpnWorks
+description: "Shared foundations: base roles, teams, notification templates and common form fields."
+OpnWorks_min_version: 0.1.0
+dependencies: []
+# How the app appears in the navigation (docs/apps-platform.md §9.6).
+section:
+  hidden: true
