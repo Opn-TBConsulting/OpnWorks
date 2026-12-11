@@ -60,8 +60,8 @@ func TestAFilterSaysWhereItIsWrong(t *testing.T) {
 		`{"title": {"between": [1]}}`:                                   "two values",
 		`{"priority": {"contains": 1}}`:                                 "contains looks inside JSON",
 		`{"title": {"eq": "a"}, "priority": {"eq": 1}}`:                 `give one of "and", "or", "not" or a column`,
-		`{"and": []}`: "where.and: give a list of conditions",
-		`[1]`:         "where: give an object",
+		`{"and": []}`:                                                   "where.and: give a list of conditions",
+		`[1]`:                                                           "where: give an object",
 		strings.Repeat(`{"not": `, 12) + `{"title": {"eq": "x"}}` + strings.Repeat("}", 12): "nest at most 10",
 	} {
 		_, _, err := query.ReadSQL("v", cols, query.Read{Where: []byte(filter), Limit: 10})

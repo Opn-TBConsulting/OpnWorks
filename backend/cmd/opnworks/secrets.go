@@ -13,6 +13,7 @@ import (
 	"github.com/Opn-TBConsulting/OpnWorks/backend/internal/secrets"
 )
 
+//nolint:gosec // G101: usage text naming the key variables, not a credential.
 const secretsUsage = `usage: opnworks secrets <command>
 
   gen-key   print a new random key for OW_SECRETS_KEY (or a file for OW_SECRETS_KEY_FILE)
