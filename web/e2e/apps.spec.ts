@@ -49,9 +49,9 @@ test('an update that would strand tickets is refused, and nothing changes', asyn
 	const t = await createTicket(context, { title: `On hold ${uid()}` });
 	await api(context, 'post', `/api/v1/tickets/${t.id}/transitions`, { to: 'on_hold' });
 
-	// A version of the app with no on_hold state, while a ticket is on hold.
+	// A newer version of the app with no on_hold state, while a ticket is on hold.
 	const app = modifiedIncidentApp({
-		'app.yaml': bumpVersion('0.5.0'),
+		'app.yaml': bumpVersion('0.2.0'),
 		'default/lifecycles/incident.yaml': (text) =>
 			text
 				.replace(/^  on_hold:.*\n/m, '')
@@ -64,10 +64,10 @@ test('an update that would strand tickets is refused, and nothing changes', asyn
 		app.cleanup();
 	}
 
-	// The installed lifecycle is untouched.
+	// The installed lifecycle is untouched: still the bundled version.
 	const res = await context.request.get('/api/v1/lifecycles/incident');
 	const lifecycle = await res.json();
-	expect(lifecycle.version).toBe('0.5.0');
+	expect(lifecycle.version).toBe('0.1.0');
 	expect(lifecycle.states.map((s: { id: string }) => s.id)).toContain('on_hold');
 });
 
