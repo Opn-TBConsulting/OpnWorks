@@ -1,0 +1,8 @@
+# Toolchain for this repo: `mise install`, then see CONTRIBUTING.md.
+[tools]
+go = "1.26"                  # go line of backend/go.mod, and the Dockerfile
+node = "24"                  # CI and the Dockerfile; brings npm and npx
+golangci-lint = "2"          # make lint
+sqlc = "1.31.1"              # make sqlc; matches the header of the generated code
+"conda:make" = "latest"
+"conda:postgresql" = "17"    # psql, createdb, dropdb for make e2e; same major as the dev database
